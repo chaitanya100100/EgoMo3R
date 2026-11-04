@@ -16,7 +16,7 @@ Chaitanya Patel, Yusuke Kato, Rin Takahira, Kazuki Kozuka, Juan Carlos Niebles, 
 
 EgoMo3R reconstructs both the 3D scene and the camera wearer's 3D body motion from a single egocentric
 video, in one shared world frame. This repository is the public code for the paper, and it reproduces
-the result on the example sequence bundled in `assets/`, so no dataset download is needed to get started.
+the results on the example sequences bundled in `assets/`, so no dataset download is needed to get started.
 
 ## Setup
 
@@ -70,11 +70,14 @@ checkpoints/
 
 ## Quick start
 
-Reconstruct the bundled example sequence by running all four stages:
+Reconstruct a bundled example sequence by running all four stages:
 
 ```bash
 bash run/run_all_stages.sh
 ```
+
+`assets/` holds two sequences. The command above runs `iiith_cooking_58_2___0___8`; pass
+`20230727_s0_joanne_white_act1_5cv2fd___481___489` as the first argument to run the other one.
 
 Then open the result in an interactive viewer, which prints a URL (`http://localhost:8080`):
 

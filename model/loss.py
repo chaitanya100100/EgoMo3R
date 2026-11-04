@@ -28,7 +28,14 @@ def log_once(message):
 
 def vector_huber_loss(a, b, delta=0.01):
     # a, b: ... x 2
-    vec_diff_norm = (a - b).square().sum(-1).sqrt()
+    squared = (a - b).square().sum(-1)
+    # sqrt has an infinite derivative at 0 while the Huber derivative there is 0,
+    # so an exactly-zero residual gives a finite loss but a 0 * inf = NaN
+    # gradient, which then spreads through the whole sum. Clamping just below the
+    # smallest normal value makes clamp absorb the gradient at that point instead
+    # and leaves every residual above it bit-identical.
+    squared = squared.clamp(min=torch.finfo(squared.dtype).tiny)
+    vec_diff_norm = squared.sqrt()
     return F.huber_loss(vec_diff_norm, torch.zeros_like(vec_diff_norm), reduction="none", delta=delta)
 
 

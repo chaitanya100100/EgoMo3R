@@ -80,7 +80,17 @@ def project_camera_space(points, intrinsics, epsilon=1e-5, infinity=1e8):
     Returns:
         ... x 2 (xy image coordinates)
     """
-    points = points / (points[..., -1:] + epsilon)
+    # Guard the division pole. Adding epsilon only moves the pole from z == 0 to
+    # z == -epsilon, so a point landing there still divides by zero; nan_to_num
+    # then repairs the forward pass but NOT the backward, where the division
+    # evaluates 0 * inf = NaN and poisons the gradient. Clamping the magnitude
+    # while keeping the sign removes the pole outright and leaves the quotient
+    # bit-identical wherever |z + epsilon| >= epsilon, which is everywhere the
+    # projection is meaningful.
+    denominator = points[..., -1:] + epsilon
+    sign = torch.where(denominator < 0, -1.0, 1.0)
+    denominator = sign * denominator.abs().clamp(min=epsilon)
+    points = points / denominator
     points = points.nan_to_num(posinf=infinity, neginf=-infinity)
     points = einsum(intrinsics, points, "... i j, ... j -> ... i")
     return points[..., :-1]
