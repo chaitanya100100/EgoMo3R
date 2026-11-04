@@ -1,0 +1,14 @@
+method_name: egomo3r_stage4
+optim:
+  use_mad_filtering: true
+  remove_moving_objects: false
+  stage_number: 4
+  lr: 1e-2
+  num_iters: 200
+  log_every: 20
+  dtype: "float64"
+  optimize_aria_traj_T: true
+  optimize_depth_scales: true
+  use_floor_loss: true
+  track_loss_after: 0.
+  use_guidance: true

@@ -1,0 +1,16 @@
+method_name: egomo3r_stage1
+optim:
+  initialize_extrinsics_from_flow: true
+  use_mad_filtering: true
+  remove_moving_objects: false
+  track_loss_after: 0.0
+  stage_number: 1
+  lr: 1e-2
+  num_iters: 1000
+  log_every: 20
+  dtype: "float64"
+  optimize_aria_traj_T: true
+  optimize_depth_scales: false
+  use_floor_loss: false
+  floor_loss_weight: 0.005
+

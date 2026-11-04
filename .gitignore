@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+**/.DS_Store
+.vscode/
+
+# Precomputed inputs (depth / flow / tracks / segmentation) and results.
+outputs*/
+
+# Downloaded model weights.
+checkpoints/*
+!checkpoints/download_sam2.sh
