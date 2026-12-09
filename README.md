@@ -114,6 +114,8 @@ outputs/<dataset_name>/<sample_name>/
   undistortion resolution or focal length, need that function changed.
 - **The motion prior expects 10 fps** and was trained on 80-frame (8 s) windows. Longer sequences are
   handled by sliding-window sampling; other frame rates are not.
+- **Optimization runs in float32.** If you hit a gradient explosion, rerun that stage with
+  `optim.dtype float64`.
 
 ## Citation
 
