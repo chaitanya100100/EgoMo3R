@@ -7,7 +7,7 @@ optim:
   lr: 1e-2
   num_iters: 2000
   log_every: 20
-  dtype: "float64"
+  dtype: "float32"
   optimize_aria_traj_T: true
   optimize_depth_scales: false
   use_floor_loss: false
