@@ -1,13 +1,10 @@
-# Set up https://github.com/chaitanya100100/motion_diffusion FIRST. That step
-# creates the conda environment and installs PyTorch, SMPL-X, the `modiff`
-# package and EgoMo3R's pretrained motion prior. Then, in that same environment:
+# EgoMo3R's own dependencies. Install PyTorch (with torchvision, used for RAFT
+# optical flow) for your CUDA version from https://pytorch.org first, then the
+# motion prior in third_party/motion_diffusion, then this file. See Setup in
+# README.md.
 #
-#   pip install -r requirements.txt
-#
-# PyTorch and torchvision are deliberately NOT listed here, so that this cannot
-# pull a different build over the CUDA wheels you installed for motion_diffusion.
-# EgoMo3R needs torchvision (RAFT optical flow); install it together with torch
-# from https://pytorch.org if you do not already have it.
+# torch and torchvision are deliberately NOT listed here, so that this cannot
+# pull a different build over the CUDA wheels you installed.
 
 # Decoding video inputs (frames and masks given as .mp4 instead of image dirs).
 av>=12.0
@@ -30,4 +27,5 @@ sam2 @ git+https://github.com/facebookresearch/sam2.git
 
 # Point tracking (CoTracker3) is fetched at runtime via torch.hub, so it needs
 # no install. Everything else (numpy, scipy, einops, loguru, yacs, tqdm, pillow,
-# pyyaml, trimesh, pytorch-lightning) comes in with motion_diffusion.
+# pyyaml, trimesh, pytorch-lightning) comes in with the motion prior's
+# requirements.

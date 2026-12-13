@@ -10,3 +10,7 @@ outputs*/
 # Downloaded model weights.
 checkpoints/*
 !checkpoints/download_sam2.sh
+
+# Third-party source checkouts (see Setup in README.md).
+third_party/*
+!third_party/.gitkeep

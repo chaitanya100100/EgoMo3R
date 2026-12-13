@@ -25,8 +25,9 @@ class MotionPrior(torch.nn.Module):
     def __init__(self, motion_prior_path):
         super().__init__()
         assert os.path.exists(f"{motion_prior_path}/last.ckpt"), (
-            f"Motion prior checkpoint not found at {motion_prior_path}. Get it from "
-            "https://github.com/chaitanya100100/motion_diffusion and set cfg.motion_prior_path."
+            f"Motion prior checkpoint not found at {motion_prior_path}. Download it into "
+            "third_party/motion_diffusion/data as described in Setup in README.md, or point "
+            "cfg.motion_prior_path at an existing copy."
         )
         self.model, self.cfg = UEM_Module.from_pretrained(motion_prior_path)
         self.smpl = get_smpl()

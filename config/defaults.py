@@ -28,10 +28,11 @@ _C.depth_predictor = "moge2"
 _C.segmentor = "v2"
 _C.point_tracker = "cotracker3"
 
-# Motion prior: a directory with hparams.yaml and last.ckpt, trained with
-# https://github.com/chaitanya100100/motion_diffusion (see its README for the
-# pretrained EgoMo3R checkpoint).
-_C.motion_prior_path = os.path.join(REPO_ROOT, "checkpoints", "amass_v1_ait_unet")
+# Motion prior: a directory with hparams.yaml and last.ckpt, trained with the
+# `modiff` package in third_party/motion_diffusion (see Setup in README.md).
+_C.motion_prior_path = os.path.join(
+    REPO_ROOT, "third_party", "motion_diffusion", "data", "checkpoints", "amass_v1_ait_unet"
+)
 
 # SAM 2 checkpoint used by the Grounded-SAM-2 floor/object segmentor. Download
 # with checkpoints/download_sam2.sh. The config name is resolved by hydra from

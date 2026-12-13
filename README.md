@@ -20,52 +20,68 @@ the results on the example sequences bundled in `assets/`, so no dataset downloa
 
 ## Setup
 
-### 1. Set up the motion prior first
-
-EgoMo3R's body prior is a conditional motion diffusion model that lives in its own repository,
-[**chaitanya100100/motion_diffusion**](https://github.com/chaitanya100100/motion_diffusion). **Follow
-that repository's README before continuing.** It creates the conda environment and installs PyTorch,
-SMPL-X, the `modiff` package and EgoMo3R's pretrained motion-prior checkpoint, and it ends with a
-sanity check that should report a head position error of about 2.5 cm.
-
-### 2. Install EgoMo3R in the same environment
-
-Install into the **same environment** you just created, so that both packages share one PyTorch build.
+### 1. Environment
 
 ```bash
-conda activate modiff            # the env from step 1
+git clone https://github.com/chaitanya100100/EgoMo3R.git
+cd EgoMo3R
+conda create -n egomo3r python=3.10 -y && conda activate egomo3r
+```
+
+Then install PyTorch for your CUDA version from [pytorch.org](https://pytorch.org), including
+**torchvision** (EgoMo3R uses its RAFT optical flow).
+
+### 2. Motion prior
+
+The body prior is a conditional motion diffusion model that lives in its own repository,
+[chaitanya100100/motion_diffusion](https://github.com/chaitanya100100/motion_diffusion). EgoMo3R
+uses it as the `modiff` package:
+
+```bash
+git clone https://github.com/chaitanya100100/motion_diffusion.git third_party/motion_diffusion
+pip install -r third_party/motion_diffusion/requirements.txt
+pip install -e third_party/motion_diffusion
+```
+
+The install has to be **editable**: `modiff` loads SMPL-X and its normalization statistics from the
+`data/` directory beside the package, so the checkout needs to stay where it is.
+
+### 3. Install EgoMo3R
+
+```bash
 pip install -r requirements.txt
 ```
 
-`requirements.txt` deliberately does not list `torch`/`torchvision`, so it cannot replace the CUDA
-wheels from step 1. EgoMo3R does need **torchvision** (for RAFT); if you installed PyTorch without it,
-add it now with the matching build from [pytorch.org](https://pytorch.org).
-
-### 3. Download the SAM 2 checkpoint
+### 4. Weights
 
 ```bash
-bash checkpoints/download_sam2.sh     # ~900 MB -> checkpoints/sam2.1_hiera_large.pt
+# Motion prior checkpoint and normalization statistics.
+hf download chaitanya100100/egomo3r-motion-prior \
+    --local-dir third_party/motion_diffusion/data --include "checkpoints/*" "processed/*"
+
+# SAM 2, for floor / object segmentation (~900 MB).
+bash checkpoints/download_sam2.sh
 ```
 
-MoGe-2, Grounding DINO and CoTracker3 weights download themselves on first use.
+SMPL-X needs a registration: get `SMPLX_NEUTRAL.npz` from
+[smpl-x.is.tue.mpg.de](https://smpl-x.is.tue.mpg.de) and put it at
+`third_party/motion_diffusion/data/smpl_data/smplx/SMPLX_NEUTRAL.npz`.
 
-### 4. Point to the motion prior
-
-Set `motion_prior_path` to the checkpoint directory from step 1. Either edit the default in
-`config/defaults.py`, or symlink it into place so the commands below work verbatim:
-
-```bash
-ln -s /path/to/motion_diffusion/data/checkpoints/amass_v1_ait_unet checkpoints/amass_v1_ait_unet
-```
-
-Afterwards `checkpoints/` should look like this:
+MoGe-2, Grounding DINO and CoTracker3 weights download themselves on first use. Afterwards:
 
 ```
 checkpoints/
-├── sam2.1_hiera_large.pt
-└── amass_v1_ait_unet/
-    ├── hparams.yaml
-    └── last.ckpt
+└── sam2.1_hiera_large.pt
+third_party/motion_diffusion/data/
+├── smpl_data/smplx/SMPLX_NEUTRAL.npz
+├── checkpoints/amass_v1_ait_unet/{hparams.yaml,last.ckpt}
+└── processed/v1_ait_amass_w80_stats.pt
+```
+
+To check the motion prior on its own, which should report a head position error of about 2.5 cm:
+
+```bash
+(cd third_party/motion_diffusion && python modiff/run/sanity_check.py)
 ```
 
 ## Quick start
